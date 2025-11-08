@@ -3,20 +3,19 @@
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, validator, ValidationError
+from pydantic import BaseModel, field_validator, ValidationError
 from typing import Union
 
 
 templates = Jinja2Templates(directory="templates")
 
 
-# pydantic model
 class CalculationInput(BaseModel):
     a: Union[int, float]
     b: Union[int, float]
     operation: str
 
-    @validator("operation")
+    @field_validator("operation")
     def validate_operation(cls, v):
         if v not in ["+", "-", "*", "/"]:
             raise ValueError("Неизвестная операция")
@@ -32,7 +31,6 @@ class CalculationOutput(BaseModel):
 
 
 app = FastAPI()
-
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
